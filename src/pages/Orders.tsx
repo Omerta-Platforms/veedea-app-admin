@@ -8,7 +8,7 @@ import { useAuth } from '../lib/auth';
 import { naira, dateTime, dateOnly, toCsv, download, matches, type Row } from '../lib/util';
 import { ORDER_TONE } from './Overview';
 
-const SELECT = '*, screenings!inner(film_id,cinema_id,venue_name,city,state,screening_date,screening_time,starts_at,status,films(title)), tickets(id,short_ref,seat_number,status,used_at)';
+const SELECT = '*, screenings!inner(film_id,cinema_id,venue_name,city,state,screening_date,screening_time,starts_at,status,films(title)), tickets(id,short_ref,seat_number,tier,status,used_at)';
 const film = (o: Row) => o.screenings.films?.title ?? 'Unpublished film';
 const label = (s: string) => s.replace('_', ' ');
 
@@ -43,7 +43,7 @@ export function Orders() {
   const exportCsv = () => download(`veedea-sales-${new Date().toISOString().slice(0, 10)}.csv`, toCsv(rows.map((o) => ({
     Reference: o.reference, Status: o.status, Customer: o.customer_name, Email: o.customer_email, Phone: o.customer_phone, Film: film(o),
     Venue: o.screenings.venue_name, City: o.screenings.city, State: o.screenings.state, 'Screening date': o.screenings.screening_date,
-    'Screening time': o.screenings.screening_time, Quantity: o.quantity, 'Tickets (NGN)': o.subtotal_kobo / 100, 'Fee (NGN)': o.fee_kobo / 100,
+    'Screening time': o.screenings.screening_time, Quantity: o.quantity, 'VIP quantity': o.vip_quantity, 'Tickets (NGN)': o.subtotal_kobo / 100, 'Fee (NGN)': o.fee_kobo / 100,
     'Total paid (NGN)': o.total_kobo / 100, 'Ticket references': o.refs, 'Created (UTC)': o.created_at, 'Paid (UTC)': o.paid_at ?? '',
   }))));
   const selected = all.find((o) => o.id === open);
@@ -69,7 +69,7 @@ export function Orders() {
               <td><div className="title-cell">{o.reference}</div><div className="muted">{dateTime(o.created_at)}</div></td>
               <td><div>{o.customer_name}</div><div className="muted">{o.customer_email}</div></td>
               <td><div>{film(o)}</div><div className="muted">{o.screenings.venue_name}, {o.screenings.city} · {dateOnly(o.screenings.screening_date)}</div></td>
-              <td>{o.quantity}</td>
+              <td>{o.quantity}{o.vip_quantity > 0 && <div className="vip-text">{o.vip_quantity} VIP</div>}</td>
               <td>{naira(o.total_kobo)}</td>
               <td><Badge tone={ORDER_TONE[o.status]}>{label(o.status)}</Badge></td>
               <td><div className="row"><button className="btn small" onClick={() => setOpen(o.id)}>View</button></div></td>
@@ -110,7 +110,7 @@ function OrderDetail({ order: o, onClose }: { order: Row; onClose: () => void })
       <div className="list-row"><span className="muted">Paid</span><span>{dateTime(o.paid_at)}</span></div>
       <h2 style={{ margin: '18px 0 6px' }}>Tickets</h2>
       {!tickets.length && <p className="muted">No tickets: they are only issued after Paystack confirms payment.</p>}
-      {tickets.map((t) => <div className="list-row" key={t.id}><span><strong>{t.short_ref}</strong> <span className="muted">ticket {t.seat_number}</span></span><span>{t.used_at && <span className="muted">{dateTime(t.used_at)} </span>}<Badge tone={t.status === 'valid' ? 'good' : t.status === 'cancelled' ? 'bad' : 'warn'}>{t.status}</Badge></span></div>)}
+      {tickets.map((t) => <div className="list-row" key={t.id}><span><strong>{t.short_ref}</strong> <span className="muted">ticket {t.seat_number}</span>{t.tier === 'vip' && <span className="vip-tag">VIP</span>}</span><span>{t.used_at && <span className="muted">{dateTime(t.used_at)} </span>}<Badge tone={t.status === 'valid' ? 'good' : t.status === 'cancelled' ? 'bad' : 'warn'}>{t.status}</Badge></span></div>)}
     </Modal>
   );
 }

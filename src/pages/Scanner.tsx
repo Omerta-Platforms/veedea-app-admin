@@ -102,6 +102,7 @@ export function Scanner() {
         <button className={`verdict ${v.ok ? 'ok' : 'no'}`} onClick={next} autoFocus>
           <h2 role="alert">{v.title}</h2>
           <p style={{ fontSize: 20 }}>{v.text}</p>
+          {result!.ticket?.tier === 'vip' && <p className="vip-verdict">VIP</p>}
           {result!.ticket && <p><strong>{result!.ticket.holder_name}</strong><br />{result!.ticket.short_ref} · ticket {result!.ticket.seat_number}<br />{result!.film} · {result!.venue}</p>}
           <p style={{ opacity: 0.8 }}>Tap to scan the next ticket</p>
         </button>
