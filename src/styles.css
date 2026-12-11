@@ -136,3 +136,7 @@ td .row{flex-wrap:nowrap;justify-content:flex-end}
   .form{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.vip-text { color: #d9ad4e; font-size: 12px; font-weight: 600; }
+.vip-tag { margin-left: 8px; background: #d9ad4e; color: #17120a; font-size: 11px; font-weight: 700; letter-spacing: 1px; padding: 1px 6px; }
+.vip-verdict { background: #d9ad4e; color: #17120a; font-size: 44px; font-weight: 800; letter-spacing: 8px; padding: 4px 24px 4px 32px; margin: 8px 0; }
